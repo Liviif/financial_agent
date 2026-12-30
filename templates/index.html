@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>金融分析 Agent</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", sans-serif; margin: 0; background: #f6f7f9; color: #222; }
+  .wrap { max-width: 760px; margin: 32px auto; padding: 0 20px; }
+  h1 { color: #1a3a5c; font-size: 24px; margin-bottom: 4px; }
+  .tip { color: #667; font-size: 13px; line-height: 1.8; margin: 8px 0 20px; }
+  form { background: #fff; border-radius: 8px; padding: 20px 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  textarea { width: 100%; padding: 12px; border: 1px solid #ccd4dc; border-radius: 6px;
+             font-size: 14px; font-family: inherit; resize: vertical; }
+  textarea:focus { outline: none; border-color: #1a3a5c; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  button { background: #1a3a5c; color: #fff; border: none; border-radius: 6px;
+           padding: 10px 28px; font-size: 14px; cursor: pointer; }
+  button:hover { background: #264e77; }
+  .files { display: flex; flex-direction: column; gap: 8px; margin-top: 14px;
+           font-size: 13px; color: #445; }
+  .files label { display: flex; align-items: center; gap: 8px; }
+  .tip-inline { color: #99a; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>金融分析 Agent</h1>
+  <p class="tip">题目支持文本框直接输入或上传 .md 文件；数据支持多选文件或整个文件夹上传。
+     多题题库（### Qxx 分隔）会自动拆分为 Q01、Q02… 逐题后台运行，并生成汇总页。
+     上传参考答案后，全部作答后按题号对照评分（0~10 分）。多题的参考答案也需用 ### Q01 等标题分隔，
+     请将答案单独上传，不要混入数据目录。仅在隔离环境处理可信材料，本应用会执行模型生成的 Python。</p>
+
+  {% if history %}
+  <form action="/resume" method="post" enctype="multipart/form-data">
+    <h2>续跑历史批次</h2>
+    <p>沿用原题、数据和已完成答案，写入新目录。请重新选择参考答案文件以评分。</p>
+    <select name="source" required style="max-width:100%">
+      {% for name in history %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+    </select>
+    <p><input type="file" name="answerfile" accept=".md,.txt,.markdown"></p>
+    <p><label><input type="checkbox" name="below_full" value="1"> 同时重做已评分但未满分的题目</label>（执行失败题自动重试，满分题复用作答）</p>
+    <p>同时重做题号（可选） <input name="redo" placeholder="Q04,Q09,Q16"></p>
+    <button type="submit">续跑未完成题目</button>
+  </form>
+  {% endif %}
+  <form action="/run" method="post" enctype="multipart/form-data">
+    <textarea name="question" rows="6"
+      placeholder="直接输入金融问题，或选择下方 .md 题目文件（二者都填时以文本框为准）。例如：分析近一年沪深300指数的波动率特征，并用 ARIMA 模型预测未来 5 个交易日的走势"></textarea>
+    <div class="files">
+      <label>题目文件(.md)：<input type="file" name="questionfile" accept=".md,.markdown,.txt"></label>
+      <label>参考答案(.md，可选，解题完成后才用于阅卷)：<input type="file" name="answerfile" accept=".md,.markdown,.txt"></label>
+      <label>数据文件：<input type="file" name="datafiles" multiple accept=".csv,.xlsx,.xls,.txt,.json"></label>
+      <label>数据文件夹：<input type="file" name="datafolder" webkitdirectory></label>
+    </div>
+    <div class="row">
+      <span class="tip-inline">数据文件将按原目录结构存入题目文件夹的 data/ 子目录</span>
+      <button type="submit">开始分析</button>
+    </div>
+  </form>
+</div>
+</body>
+</html>
